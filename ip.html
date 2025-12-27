@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tshirts | Leaves</title>
+    <style>
+        /* --- CORE VARIABLES & RESET --- */
+        :root {
+            --bg-color: #000000;
+            --card-bg: #161617;
+            --text-primary: #f5f5f7;
+            --text-secondary: #86868b;
+            --accent-blue: #2997ff;
+            --accent-orange: #f56300; /* Matching the video orange */
+            --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-stack);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1, h2, h3 { letter-spacing: -0.02em; }
+        
+        .hero-text {
+            font-size: clamp(50px, 10vw, 120px);
+            font-weight: 600;
+            line-height: 1.05;
+            text-align: center;
+        }
+
+        .section-header {
+            font-size: clamp(40px, 6vw, 80px);
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sub-text {
+            font-size: 21px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.4;
+        }
+
+        /* --- STICKY NAV --- */
+        nav {
+            position:-webkit-sticky;
+            top: 0;
+            width: 100%;
+            height: 52px;
+            background: rgba(22, 22, 23, 0.8);
+            backdrop-filter: blur(20px);
+            z-index: 9999;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 max(20px, 5vw);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .nav-logo { font-weight: 700; font-size: 20px; letter-spacing: -0.5px; }
+        .nav-actions .btn {
+            background: var(--accent-blue);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* --- SECTIONS --- */
+        section {
+            padding: 100px 20px;
+            position: relative;
+        }
+
+        /* HERO */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding-top: 50px;
+        }
+        
+        .hero-img {
+            width: 100%;
+            max-width: 800px;
+            height: 50vh;
+            object-fit: cover;
+            border-radius: 20px;
+            margin: 40px 0;
+            box-shadow: 0 0 100px rgba(255, 255, 255, 0.1);
+            transform: scale(0.9);
+            opacity: 0;
+            transition: 1.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        /* SCROLL TEXT REVEAL */
+        .scroll-text-section {
+            height: 80vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .reveal-text {
+            font-size: clamp(30px, 5vw, 60px);
+            font-weight: 600;
+            color: #333; /* Start dark gray */
+            transition: color 0.5s;
+        }
+        .reveal-text span.active { color: #fff; } /* Turn white */
+
+        /* BENTO GRID (The Box Layout) */
+        .bento-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: auto auto;
+            gap: 20px;
+        }
+
+        .bento-card {
+            background-color: var(--card-bg);
+            border-radius: 30px;
+            overflow: hidden;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 400px;
+            position: relative;
+            transform: translateY(50px);
+            opacity: 0;
+            transition: 0.8s ease-out;
+        }
+
+        .span-2 { grid-column: span 2; }
+        .span-3 { grid-column: span 3; }
+        
+        .card-label { 
+            text-transform: uppercase; 
+            font-size: 12px; 
+            font-weight: 600; 
+            color: var(--text-secondary); 
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        .card-title {
+            font-size: 40px;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+        .card-img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-top: auto;
+        }
+
+        /* HORIZONTAL SCROLL GALLERY */
+        .gallery-section {
+            overflow-x: hidden;
+        }
+        .gallery-scroller {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding: 20px 5vw;
+            scroll-snap-type: x mandatory;
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+        .gallery-scroller::-webkit-scrollbar { display: none; }
+        
+        .gallery-item {
+            min-width: 80vw;
+            height: 60vh;
+            scroll-snap-align: center;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+        .gallery-caption {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            font-size: 30px;
+            font-weight: 600;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        /* --- BUYING INTERFACE (Apple Store Style) --- */
+        .shop-section {
+            background: #fff;
+            color: #1d1d1f;
+            padding: 80px 20px;
+            border-radius: 40px 40px 0 0;
+            min-height: 100vh;
+        }
+
+        .shop-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: start;
+        }
+
+        .shop-sticky-image {
+            position: sticky;
+            top: 100px;
+        }
+
+        .shop-sticky-image img {
+            width: 100%;
+            border-radius: 24px;
+        }
+
+        .shop-controls h2 { font-size: 40px; margin-bottom: 40px; }
+        
+        .selector-group { margin-bottom: 30px; }
+        .selector-title { font-size: 17px; font-weight: 600; margin-bottom: 15px; }
+        
+        .color-options { display: flex; gap: 15px; }
+        .color-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: inset 0 0 2px rgba(0,0,0,0.3);
+            border: 2px solid transparent;
+            transition: transform 0.2s;
+        }
+        .color-circle:hover { transform: scale(1.1); }
+        .color-circle.selected { border-color: #0071e3; padding: 2px; background-clip: content-box; }
+
+        .size-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .size-box {
+            border: 1px solid #d2d2d7;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .size-box:hover { border-color: #000; }
+        .size-box.selected { border: 2px solid #0071e3; color: #0071e3; }
+        .size-label { font-size: 17px; font-weight: 600; }
+        .size-sub { font-size: 12px; color: #6e6e73; margin-top: 5px; }
+
+        .price-display {
+            background: #f5f5f7;
+            padding: 30px;
+            border-radius: 18px;
+            margin-top: 40px;
+        }
+        .final-price { font-size: 32px; font-weight: 700; margin-bottom: 10px; }
+        .buy-button {
+            display: block;
+            width: 100%;
+            background: #0071e3;
+            color: white;
+            padding: 18px;
+            border-radius: 12px;
+            text-align: center;
+            text-decoration: none;
+            font-size: 17px;
+            font-weight: 500;
+        }
+
+        /* --- ANIMATIONS --- */
+        .visible { opacity: 1 !important; transform: translateY(0) scale(1) !important; }
+
+        @media (max-width: 900px) {
+            .bento-container { grid-template-columns: 1fr; }
+            .span-2, .span-3 { grid-column: auto; }
+            .shop-container { grid-template-columns: 1fr; }
+            .shop-sticky-image { position: relative; top: 0; margin-bottom: 30px; }
+            .hero-text { font-size: 60px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-logo">Leaves</div>
+        <div class="nav-actions">
+            <a href="#shop" class="btn">Buy</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1 class="hero-text"> COOL Tshirts|.</h1>
+        <p class="sub-text">The strongest fabric we've ever created. <br>Designed for the human form.</p>
+        <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?q=80&w=1200" alt="Tee Pro" class="hero-img" id="heroImg">
+    </section>
+
+    <section class="scroll-text-section">
+        <div class="reveal-text" id="revealText">
+            Designed with <span class="word">aerospace-grade</span> 
+            <span class="word">Cottonium™</span>. 
+            It’s lighter, <span class="word">stronger</span>, 
+            and more <span class="word">breathable</span> 
+            than any shirt before it.
+        </div>
+    </section>
+
+    <section>
+        <div class="bento-container">
+            
+            <div class="bento-card span-3 scroll-item">
+                <div class="card-label">Material Design</div>
+                <div class="card-title gradient-text">Cottonium.<br>The impossible weave.</div>
+                <p style="color: #86868b; max-width: 500px;">We reinvented the thread. By molecularly bonding organic cotton with synthetic durability, we achieved a fabric that feels like air but wears like iron.</p>
+                <img src="https://images.unsplash.com/photo-1620799140408-ed5341cd2431?q=80&w=1500" class="card-img" style="height: 400px;">
+            </div>
+
+            <div class="bento-card span-2 scroll-item" style="background: #1c1c1e;">
+                <div class="card-label">Performance</div>
+                <div class="card-title">A19 Cool-Touch Technology.</div>
+                <img src="https://images.unsplash.com/photo-1562157873-818bc0726f68?q=80&w=1000" class="card-img">
+            </div>
+
+            <div class="bento-card scroll-item">
+                <div class="card-label">Fit</div>
+                <div class="card-title">Action<br>Ready.</div>
+                <div style="font-size: 50px; font-weight: 700; color: #fff; margin-top: auto;">0%</div>
+                <div style="color: #666">Restriction</div>
+            </div>
+
+            <div class="bento-card span-3 scroll-item" style="background: linear-gradient(to right, #111, #222);">
+                <div class="card-label">Visuals</div>
+                <div class="card-title">Color that never fades.<br>Even after 500 washes.</div>
+                <img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?q=80&w=1500" class="card-img" style="height: 300px; opacity: 0.8;">
+            </div>
+
+        </div>
+    </section>
+
+    <section class="gallery-section">
+        <h2 class="section-header" style="text-align: center;">Take a closer look.</h2>
+        <div class="gallery-scroller">
+            <div class="gallery-item">
+                <img src="https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1000" alt="Texture">
+                <div class="gallery-caption">Micro-stitched seams.</div>
+            </div>
+            <div class="gallery-item">
+                <img src="https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?q=80&w=1000" alt="Back">
+                <div class="gallery-caption">Tagless comfort.</div>
+            </div>
+            <div class="gallery-item">
+                <img src="https://images.unsplash.com/photo-1576566588028-4147f3842f27?q=80&w=1000" alt="Fold">
+                <div class="gallery-caption">Wrinkle resistance.</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="shop" class="shop-section">
+        <div class="shop-container">
+            
+            <div class="shop-sticky-image">
+                <div style="color: #f56300; font-weight: 600; margin-bottom: 10px;">New</div>
+                <h2 style="font-size: 32px; font-weight: 700; margin-bottom: 20px;">Buy Tee 17 Pro</h2>
+                <img id="product-preview" src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?q=80&w=1000" alt="Product">
+            </div>
+
+            <div class="shop-controls">
+                
+                <div class="selector-group">
+                    <div class="selector-title">Finish. <span style="color: #86868b;">Pick your favorite.</span></div>
+                    <div class="color-options">
+                        <div class="color-circle selected" style="background: #1d1d1f;" onclick="selectColor(this, 'Black Titanium')"></div>
+                        <div class="color-circle" style="background: #f2f1ed;" onclick="selectColor(this, 'White Titanium')"></div>
+                        <div class="color-circle" style="background: #1e3853;" onclick="selectColor(this, 'Blue Titanium')"></div>
+                        <div class="color-circle" style="background: #ad9883;" onclick="selectColor(this, 'Natural Titanium')"></div>
+                    </div>
+                    <div id="color-label" style="margin-top: 15px; font-weight: 600;">Black Titanium</div>
+                </div>
+
+                <div class="selector-group">
+                    <div class="selector-title">Size. <span style="color: #86868b;">How much space do you need?</span></div>
+                    <div class="size-grid">
+                        <div class="size-box selected" onclick="selectSize(this, 999)">
+                            <div class="size-label">S</div>
+                            <div class="size-sub">Small Fit</div>
+                        </div>
+                        <div class="size-box" onclick="selectSize(this, 999)">
+                            <div class="size-label">M</div>
+                            <div class="size-sub">Medium Fit</div>
+                        </div>
+                        <div class="size-box" onclick="selectSize(this, 1099)">
+                            <div class="size-label">L</div>
+                            <div class="size-sub">Large Fit (+₹100)</div>
+                        </div>
+                        <div class="size-box" onclick="selectSize(this, 1099)">
+                            <div class="size-label">XL</div>
+                            <div class="size-sub">Extra Large (+₹100)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="price-display">
+                    <div class="final-price" id="final-price">₹999.00</div>
+                    <p style="font-size: 14px; color: #6e6e73; margin-bottom: 20px;">Includes GST and free delivery.</p>
+                    <a href="#" class="buy-button">Add to Bag</a>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // 1. Hero Reveal Animation
+        window.onload = () => {
+            document.querySelector('.hero-img').classList.add('visible');
+        };
+
+        // 2. Scroll Observer (Fade Up)
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.scroll-item').forEach(el => observer.observe(el));
+
+        // 3. Text Gradient Reveal Logic
+        const textSection = document.querySelector('.scroll-text-section');
+        const words = document.querySelectorAll('.word');
+        
+        window.addEventListener('scroll', () => {
+            const rect = textSection.getBoundingClientRect();
+            const triggerPoint = window.innerHeight / 1.5;
+            
+            if (rect.top < triggerPoint) {
+                words.forEach((word, index) => {
+                    setTimeout(() => {
+                        word.classList.add('active');
+                    }, index * 200);
+                });
+            }
+        });
+
+        // 4. Shop Logic (Color & Size)
+        function selectColor(el, name) {
+            document.querySelectorAll('.color-circle').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            document.getElementById('color-label').innerText = name;
+            
+            // Animation for image swap
+            const img = document.getElementById('product-preview');
+            img.style.opacity = '0.5';
+            setTimeout(() => img.style.opacity = '1', 300);
+        }
+
+        function selectSize(el, price) {
+            document.querySelectorAll('.size-box').forEach(b => b.classList.remove('selected'));
+            el.classList.add('selected');
+            document.getElementById('final-price').innerText = '₹' + price + '.00';
+        }
+    </script>
+</body>
+</html>
